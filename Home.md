@@ -11,10 +11,10 @@ Essa repositório documenta todas as etapas de implementação de um servidor pr
 
 # Especificações Técnicas
 
-Processador: Intel i3-1005G1 CPU @ 1.20GHz × 4<br>
-Memória ram: 20GB<br>
-Sistema operacioal: Ubuntu 22.04.1 LTS<br>
-Disco: SSD NVMe 256GB<br>
+Processador: Intel© Core™ i3-6006U CPU @ 2.00GHz × 2<br>
+Memória ram: 16GB<br>
+Sistema operacional: Windows 10<br>
+Disco: SSD Sata 3 480.1 GB<br>
 Placa de rede: Gigabit<br>
 
 
