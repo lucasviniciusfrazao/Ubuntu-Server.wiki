@@ -17,21 +17,3 @@ Sistema operacional: Windows 10<br>
 Disco: SSD Sata 3 480.1 GB<br>
 Placa de rede: Gigabit<br>
 
-
-# Index
-Todas as etapas desse projeto estão listados abaixo, você pode também acessá-las atráves da guia WIKI acima:
-
-### Ubuntu Server
-
-* [Instalação do Sistema Operacional - Ubuntu Server](https://github.com/dswendersonmelo/Server/blob/main/SistemaOperacional/UbuntuServer.md)<br>
-  * [Utilitários e Configurações Iniciais](https://github.com/dswendersonmelo/ServerOn/blob/main/SistemaOperacional/startconfig.md)
-* [SERVIÇO WEB: Apache2 + PHP + MariaDB](https://github.com/dswendersonmelo/ServerOn/blob/main/servicos_ubuntu/apache.md)
-* [SERVIÇO DNS: Bind9](https://github.com/dswendersonmelo/ServerOn/blob/main/servicos_ubuntu/bind9.md)
-* [SERVIÇO WEB COM CERTIFICAÇÃO SSL: OpenSSL](https://github.com/wendersoon/ServerOn/blob/main/servicos_ubuntu/certificacao.md) 
-* [SERVIÇO DE COMPARTILHAMENTO DE ARQUIVOS: Proftpd + SAMBA](https://github.com/wendersoon/ServerOn/blob/main/servicos_ubuntu/ServerArquivo.md)
-* [SERVIÇO DHCP: ISC DHCP server](https://github.com/wendersoon/ServerOn/blob/main/servicos_ubuntu/dhcp.md)
-* [SERVIÇO PROXY: Squid](https://github.com/wendersoon/ServerOn/blob/main/servicos_ubuntu/proxy.md)
-* [SERVIÇO VPN C/ IPSEC: StrongSwan](https://github.com/wendersoon/ServerOn/blob/main/servicos_ubuntu/ipsec.md)
-* [SERVIÇO VPN: Openvpn](https://github.com/wendersoon/ServerOn/blob/main/servicos_ubuntu/vpn.md)
-* [SERVIÇO DE GERENCIAMENTO DE SISTEMA: Webmin + Monitorix](https://github.com/wendersoon/ServerOn/blob/main/servicos_ubuntu/manager.md)
-
