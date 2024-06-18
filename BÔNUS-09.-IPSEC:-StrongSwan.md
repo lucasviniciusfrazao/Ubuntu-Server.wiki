@@ -8,39 +8,6 @@
 E nesta etapa do projeto, iremos instalar e configurar nosso próprio **serviço ipsec** e para isso instalaremos o ***strongswan***. Ele é um software de código aberto que implementa o protocolo **IPSec** para fornecer **segurança em comunicações de rede**, permite criar uma rede privada virtual (VPN) segura e criptografada entre dois ou mais dispositivos, é muito implementado em sistemas Linux além de suportar outros sistemas operacionais como o Windows e Android. Se você se interessou e quer saber mais sobre o ***strongswan*** pode está acessando a [página oficial](https://www.strongswan.org/). 
 
 
-<div align = "center">
-  
-![download](https://user-images.githubusercontent.com/104470835/233728511-c468bfb2-3772-4d19-a1b9-b82585b17224.png)
-
-</div>
-Antes de prosseguirmos a instalação e configuração, é importante entendermos o que é o IPSec (**Internet Protocol Security**), que nada mais é que um conjunto de protocolos e técnicas utilizadas para proteger a comunicação através da internet. Ele fornece segurança no **nível do protocolo de internet (IP)** para garantir que os dados sejam transmitidos de forma segura e protegida contra interceptação, alteração ou falsificação por terceiros. Nesse [artigo da ufrj](https://www.gta.ufrj.br/ensino/eel878/redes1-2016-1/16_1_2/vpn/vpn_ipsec2/vpn_ipsec/ipsec.html) você pode está se aprofundado no tema e sugiro que faça isso, pois é assunto muito interessante.
-
-Lembrando, novamente, que ***Todos os comandos serão em modo root!***
-
-## Um Pouco Antes da Configuração
-
-*OBS: Essa secção é mais útil se você tiver um site com domínio no seu servidor onde será instalado o strongswan, pois analisaremos os pacotes da comunicação em rede ante e pós implementação do serviço VPN*
-
-Vou capturar alguns pacotes da rede na comunicação da minha máquina real com o meu servidor DNS, pois quero ver se o pacote está criptografado ou não. Lembre-se que o servidor DNS aqui é o que implementamos alguns serviços atrás, no caso, eu irei acessar o domínio que crie chamado de `www.meusite753.com.br`.
-
-Para você capturar esses pacotes, recomendo instalar o **wireshark** que é um software de análise de rede gratuito e de código aberto que permite capturar, visualizar e analisar o tráfego de rede em **tempo real**. Se caso você nunca ouviu falar, veja esse [tutorial](https://www.varonis.com/pt-br/blog/how-to-use-wireshark) que irá ajudá-lo. Daqui em diante considero que saiba o que é e que já usou ao menos uma vez.
-
-Bom, inicie o wireshark e coloque para escutar a interface de rede que você está usando, talvez aqui seja necessário abrir o programe em modo root(admin para Windows). 
-
-Na parte superior da interface do wireshark, digite a seguinte linha no padrão `ìp.addr == <IP DO SERVIDOR DNS>`. No meu caso ficou assim:
-
-![image](https://user-images.githubusercontent.com/104470835/233750995-48fe8a9f-9ac5-47ac-8d70-21e11ae33a43.png)
-
-Agora acesse seu domínio e atualize a página diversas vezes, para que tenhamos alguns pacotes capturados. No meu caso, já tenho alguns:
-
-![image](https://user-images.githubusercontent.com/104470835/233751463-58b0cb44-2a93-4cac-8fd2-025e9a4d7442.png)
-
-Vou abrir um desses pacotes e veja como consigo ver o conteúdo:
-
-![Screencast from 21-04-2023 21_18_53](https://user-images.githubusercontent.com/104470835/233751876-056f85fd-124f-4f7a-94e3-fbc0efb6ea1b.gif)
-
-O que esperamos ao implementar o servidor VPN com IPsec é que esse conteúdo esteja criptogrado e, consequetemente, não seja vísivel para quem quer que seja, a não ser o servidor e o cliente. Então, vamos a instalação!!
-
 ## Instalação 
 
 Vamos instalar o *strongswan* no **servidor** e na **máquina cliente** (no meu caso será minha máquina real). Todo o processo de instalação e configuração é semelhante nas duas máquinas, porém existe alguns detalhes que os difereciam e quando isso ocorrer vou mostrar separadamente.
@@ -78,7 +45,7 @@ Bom, esse foram os arquivos e diretórios que foram criados com a instalação d
 
 ## Configuração
 
-1. Vamos abrir o arquivo de configuração do IPSec com o comando `nano /etc/ipsec.conf`. Perceba que o arquivo é dividido em 3 secções que são:
+1. Vamos abrir o arquivo de configuração do IPSec com o comando `nano /etc/ipsec.conf`:
 
 ![Screencast from 22-04-2023 10_55_23](https://user-images.githubusercontent.com/104470835/233789209-9669d813-cca5-4197-8797-22a367179039.gif)
 
@@ -96,14 +63,16 @@ config setup
     strictcrlpolicy=yes
     uniqueids=no
 
-conn my_ipsec_connection
-    authby=psk
-    keyexchange=ikev2 
-    left=192.168.0.101
-    right=192.168.0.107
-    auto=start
+conn %default
+conn Servidor01para02
+
+    authby=secret
+    auto=route 
+    keyexchange=ike 
+    left=192.168.0.127
+    right=192.168.0.128  
     type=transport
-    esp=aes128-sha1-modp2048
+    esp=aes256-sha2_256!
 ```
 
 * **CLIENTE**:
@@ -113,14 +82,16 @@ config setup
     strictcrlpolicy=yes
     uniqueids=no
 
-conn my_ipsec_connection
-    authby=psk
-    keyexchange=ikev2 
-    left=192.168.0.107
-    right=192.168.0.101
-    auto=start
+conn %default
+conn Servidor02para01
+
+    authby=secret
+    auto=route 
+    keyexchange=ike 
+    left=192.168.0.128
+    right=192.168.0.127  
     type=transport
-    esp=aes128-sha1-modp2048
+    esp=aes256-sha2_256!
 ```
 
 Você deve está se perguntado, onde está a diferença nessas configurações? Perceba nas diretivas `left` e `right` que os IP's estão "invertidos". Isso acontece porque essas diretivas referem-se aos endereçoes IP dos pontos finais da conexão IPsec a partir da perspectiva do própio host que está sendo configurado. Ou seja, o `left` é o endereço IP do host local e o `right` é o endereço IP do host remoto, a partir da perspectiva do host em que a configuração está definida. Fiz uma imagem que esclarece essa explicação, veja abaixo:
@@ -197,11 +168,9 @@ Agora, como segundo teste, vou dá ping da máquina cliente para o servidor com 
 
 Perceba que os pacotes de PING estão com o protocolo ESP (*Encapsulating Security Payload*) que é um dos protocolos usados no IPsec para fornecer serviços de segurança de rede, ele protege os dados transmitidos entre as extremidades da conexão VPN, encapsulando-os em um pacote criptografado.
 
-Utilizando o comando `sudo tcpdump esp` iremos capturar no terminal todos os pacotes que possuem o protocolo ESP:
+Utilizaremos o comando `sudo tcpdump` iremos capturar algumas informações para abrir posteriormente no WireShark:
 
-![Screencast from 01-05-2023 09_12_47](https://user-images.githubusercontent.com/104470835/235450133-ebd00200-ae5c-48b2-987d-a7587fddcb9b.gif)
-
-E por fim, como teste final, vou acessar o meu site `www.meusite753.com` e capturar os pacotes com wireshark:
+Pacotes no wireshark:
 
 ![Screencast from 30-04-2023 20_19_01](https://user-images.githubusercontent.com/104470835/235380586-18bfc0e5-b3e0-4a22-a936-8d845d085b55.gif)
 
@@ -210,16 +179,3 @@ Perceba que cada vez que atualizo a página, os pacotes que são detectados pelo
 **ESTÁ FUNCIONANDO!**
 
 Muito obrigado se você leu até aqui!
-
-<div align="center">
-
-![46eae4c4ff91c03514a7096538740b42](https://user-images.githubusercontent.com/104470835/235380869-dd87cc58-1b86-4f5a-8619-385076110b41.gif)
-
-</div>
-
-
-
-
-
-
-
